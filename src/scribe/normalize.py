@@ -5,6 +5,7 @@ for comparison purposes while preserving original formatting for display.
 """
 
 import re
+import unicodedata
 
 from .constants import CAT_NUMERAL, CAT_PUNCT
 
@@ -92,46 +93,50 @@ def normalize_currency(text: str) -> str:
     return text
 
 
+def normalize_digits(text: str) -> str:
+    """Normalize decimal digits from any script to ASCII digits (0-9).
+
+    Converts every Unicode decimal digit (category Nd) to its ASCII
+    equivalent, so the same number written in different scripts compares
+    equal: Devanagari (०-९), Bengali (০-৯), Gurmukhi (੦-੯), Gujarati (૦-૯),
+    Odia (୦-୯), Tamil (௦-௯), Telugu (౦-౯), Kannada (೦-೯), Malayalam (൦-൯),
+    and so on. All other characters are left unchanged.
+
+    Args:
+        text: Token text that may contain non-ASCII digits
+
+    Returns:
+        Text with every decimal digit replaced by its ASCII equivalent
+
+    Examples:
+        >>> normalize_digits("೧೮೩")
+        '183'
+        >>> normalize_digits("१५.०५.२०२३")
+        '15.05.2023'
+        >>> normalize_digits("൧,൫൦൦")
+        '1,500'
+    """
+    return "".join(
+        str(unicodedata.digit(char)) if unicodedata.category(char) == "Nd" else char
+        for char in text
+    )
+
+
 def normalize_kannada_numerals(text: str) -> str:
     """Normalize Kannada numerals to Arabic numerals.
 
-    Converts Kannada digits (೦-೯) to their Arabic numeral equivalents (0-9).
-    Handles full strings containing Kannada numerals.
-
-    Args:
-        text: Token text that may contain Kannada numerals
-
-    Returns:
-        Text with Kannada numerals replaced by Arabic numerals
+    Kept for backward compatibility: delegates to :func:`normalize_digits`,
+    which handles Kannada and every other script's decimal digits.
 
     Examples:
         >>> normalize_kannada_numerals("೧೮೩")
-        '189'
+        '183'
         >>> normalize_kannada_numerals("೧೫.೦೫.೨೦೨೩")
-        '15.08.2023'
+        '15.05.2023'
         >>> normalize_kannada_numerals("೧,೫೦೦")
         '1,500'
     """
-    # Kannada to Arabic numeral mapping
-    kannada_to_arabic = {
-        "೦": "0",
-        "೧": "1",
-        "೨": "2",
-        "೩": "3",
-        "೪": "4",
-        "೫": "5",
-        "೬": "6",
-        "೭": "7",
-        "೮": "8",
-        "೯": "9",
-    }
-
-    # Replace each Kannada digit with its Arabic equivalent
-    result = []
-    for char in text:
-        result.append(kannada_to_arabic.get(char, char))
-
-    return "".join(result)
+    return normalize_digits(text)
 
 
 def normalize_numeral(text: str) -> str:
@@ -156,11 +161,13 @@ def normalize_numeral(text: str) -> str:
         '10:30'
         >>> normalize_numeral("34 (2)")
         '34(2)'
-        >>> normalize_numeral("೧೫.೦೫.೨೦೮೯")
-        '15-08-2023'
+        >>> normalize_numeral("೧೫.೦೫.೨೦೨೩")
+        '15-05-2023'
+        >>> normalize_numeral("१२३")
+        '123'
     """
-    # First, normalize Kannada numerals to Arabic numerals
-    text = normalize_kannada_numerals(text)
+    # First, normalize digits from any script (Devanagari, Kannada, ...) to ASCII
+    text = normalize_digits(text)
 
     # Try date normalization first
     normalized = normalize_date(text)
