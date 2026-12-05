@@ -4,6 +4,16 @@ All notable changes to scribe-eval are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Numeral normalization now converts decimal digits from every script
+  (Devanagari, Bengali, Tamil, Telugu, Malayalam, ...) to ASCII, not only
+  Kannada. Previously a reference `१२३` against a hypothesis `123` was
+  scored as a NUMERAL substitution. New public helper `normalize_digits()`;
+  `normalize_kannada_numerals()` is kept and now delegates to it. Wrong
+  docstring examples in `normalize.py` corrected.
+
 ## [0.2.0] - 2026-11-17
 
 ### Added

@@ -106,6 +106,9 @@ from .normalize import (
     normalize_date as normalize_date,
 )
 from .normalize import (
+    normalize_digits as normalize_digits,
+)
+from .normalize import (
     normalize_numeral as normalize_numeral,
 )
 from .normalize import (
