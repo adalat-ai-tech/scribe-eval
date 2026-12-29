@@ -620,3 +620,24 @@ NUMERAL_REGEX: \\d+/\\d{2,4}                    # 1679/2015
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_from_file_strips_utf8_bom(tmp_path):
+    """A domain file saved with a UTF-8 BOM keeps every term usable.
+
+    Without utf-8-sig the BOM is glued to the first line, so the first
+    term silently stops matching (and a leading ``@name:`` metadata line
+    is read as a literal term instead of metadata).
+    """
+    from scribe.tokenize import domain_aware_tokenizer
+
+    path = tmp_path / "terms.txt"
+    path.write_text("cheque\nbail\n", encoding="utf-8-sig")
+    assert path.read_bytes().startswith(b"\xef\xbb\xbf")
+
+    config = DomainConfig.from_file(str(path))
+    assert "cheque" in config.pattern_regex
+
+    tokens, tags = domain_aware_tokenizer("the cheque and bail order", config)
+    assert tags[tokens.index("cheque")] == config.category
+    assert tags[tokens.index("bail")] == config.category

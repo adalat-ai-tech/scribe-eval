@@ -4,6 +4,15 @@ All notable changes to scribe-eval are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Input files are read as `utf-8-sig`, so a UTF-8 BOM no longer aborts a
+  batch run on line 1 and no longer silently disables the first term of a
+  custom domain file (or the first `@metadata` line in it). Applies to
+  `scribe-batch` / `compute_sample_errors`, domain config files and the
+  visualizer's dataset upload.
+
 ## [0.2.0] - 2026-11-17
 
 ### Added

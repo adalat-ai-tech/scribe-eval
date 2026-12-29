@@ -637,10 +637,10 @@ with tab_json:
         if upload_opt == "Upload File":
             uploaded = st.file_uploader("Upload File", type=["json", "jsonl"])
             if uploaded:
-                data_content = uploaded.getvalue().decode("utf-8").splitlines()
+                data_content = uploaded.getvalue().decode("utf-8-sig").splitlines()
         else:
             if default_path.exists():
-                with open(default_path, "r", encoding="utf-8") as f:
+                with open(default_path, "r", encoding="utf-8-sig") as f:
                     data_content = f.readlines()
             else:
                 st.warning(f"Default file not found at: `{default_path}`")

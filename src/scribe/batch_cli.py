@@ -201,7 +201,7 @@ def resolve_workers(requested: Optional[int], n_samples: int) -> int:
 
 def count_records(path: Path) -> int:
     """Number of non-blank lines, i.e. the maximum useful worker count."""
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, "r", encoding="utf-8-sig") as f:
         return sum(1 for line in f if line.strip())
 
 

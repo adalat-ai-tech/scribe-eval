@@ -591,3 +591,22 @@ def test_aggregates_without_cer_blocks_omit_the_key():
     report = text_error_rates("a b", "a b", None)
     agg = compute_aggregate_metrics([{"detailed_report": report, "group": "x"}])
     assert "cer_scribe" not in agg
+
+
+def test_utf8_bom_jsonl_is_read_transparently(tmp_path):
+    """A JSONL file saved with a UTF-8 BOM (Excel, Notepad) must load.
+
+    The BOM is invisible in an editor but `json.loads` rejects it, so a
+    BOM-prefixed first line used to abort the whole run with a confusing
+    "Unexpected UTF-8 BOM" error instead of evaluating the file.
+    """
+    path = tmp_path / "bom.jsonl"
+    path.write_text(
+        '{"text": "the case is closed.", "pred_text": "the case is closed."}\n',
+        encoding="utf-8-sig",
+    )
+    assert path.read_bytes().startswith(b"\xef\xbb\xbf")
+
+    results = compute_sample_errors(str(path))
+    assert len(results) == 1
+    assert results[0]["detailed_report"]["LEXICAL"]["error_rate"] == 0.0
