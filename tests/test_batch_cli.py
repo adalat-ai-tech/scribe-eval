@@ -361,3 +361,21 @@ def test_examples_wrapper_uses_bundled_defaults(tmp_path):
     )
     assert proc.returncode == 0, proc.stderr
     assert OUTPUT_FILES <= {p.name for p in tmp_path.iterdir()}
+
+
+def test_bom_prefixed_input_file_runs(tmp_path):
+    """A JSONL file saved with a UTF-8 BOM evaluates normally.
+
+    Excel and Notepad write a BOM by default; before utf-8-sig it aborted
+    the run on line 1 with "Unexpected UTF-8 BOM".
+    """
+    src = tmp_path / "bom.jsonl"
+    src.write_text(
+        '{"text": "the case is closed.", "pred_text": "the case is closed."}\n',
+        encoding="utf-8-sig",
+    )
+    assert src.read_bytes().startswith(b"\xef\xbb\xbf")
+
+    out = tmp_path / "out"
+    assert run(out, input_file=src) == 0
+    assert "OVERALL" in summary_text(out)

@@ -280,7 +280,7 @@ def compute_sample_errors(
     # says "line 1042" is actionable; "record 1037" (after blank lines)
     # is not.
     records = []
-    with open(input_file, "r", encoding="utf-8") as f:
+    with open(input_file, "r", encoding="utf-8-sig") as f:
         for line_number, line in enumerate(f, start=1):
             if not line.strip():
                 continue
